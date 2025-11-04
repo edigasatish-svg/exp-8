@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Dashboard</title>
+    <style>
+        :root {
+            --color-background: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666;
+            --color-primary: #2196F3;
+            --color-primary-hover: #1976D2;
+            --color-success: #4CAF50;
+            --color-warning: #FF9800;
+            --color-danger: #F44336;
+            --color-border: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --radius-base: 12px;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1a1a1a;
+                --color-surface: #2d2d2d;
+                --color-text: #f5f5f5;
+                --color-text-secondary: #b0b0b0;
+                --color-border: #404040;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-lg);
+        }
+
+        header {
+            background: var(--color-surface);
+            padding: var(--space-lg);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: var(--space-xs);
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .stats {
+            display: flex;
+            gap: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: var(--space-sm) var(--space-md);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-background);
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .room-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .room-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+
+        .room-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .room-icon {
+            font-size: 28px;
+        }
+
+        .devices {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .device {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md);
+            background: var(--color-background);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .device:hover {
+            background: var(--color-border);
+        }
+
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .device-icon {
+            font-size: 24px;
+        }
+
+        .device-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .device-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .device-status {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .device-control {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--color-success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .range-control {
+            width: 100px;
+        }
+
+        .range-control input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--color-border);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .range-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+        }
+
+        .range-control input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .temp-display {
+            font-size: 18px;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            padding: var(--space-xl);
+            border-radius: var(--radius-base);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-xs);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: var(--space-sm);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-background);
+            color: var(--color-text);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .energy-section {
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+        }
+
+        .energy-chart {
+            height: 200px;
+            background: var(--color-background);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: var(--space-md);
+            gap: var(--space-xs);
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--color-primary);
+            border-radius: 4px 4px 0 0;
+            min-height: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .bar:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-online {
+            background: var(--color-success);
+            box-shadow: 0 0 8px var(--color-success);
+        }
+
+        .status-offline {
+            background: var(--color-text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-md);
+            }
+
+            .rooms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 Smart Home Dashboard</h1>
+            <div class="header-info">
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Total Devices</span>
+                        <span class="stat-value" id="totalDevices">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Active</span>
+                        <span class="stat-value" id="activeDevices">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Energy Usage</span>
+                        <span class="stat-value" id="energyUsage">0 kW</span>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="openAddDeviceModal()">+ Add Device</button>
+                    <button class="btn btn-secondary" onclick="refreshDevices()">🔄 Refresh</button>
+                    <button class="btn btn-secondary" onclick="toggleAllDevices()">⚡ Toggle All</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="energy-section">
+            <h2 class="section-title">Energy Consumption (Last 7 Days)</h2>
+            <div class="energy-chart" id="energyChart"></div>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+    </div>
+
+    <div class="modal" id="addDeviceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Device</h3>
+                <button class="close-btn" onclick="closeAddDeviceModal()">&times;</button>
+            </div>
+            <form id="addDeviceForm" onsubmit="addDevice(event)">
+                <div class="form-group">
+                    <label class="form-label">Device Name</label>
+                    <input type="text" class="form-control" name="name" required placeholder="e.g., Living Room Light">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Room</label>
+                    <input type="text" class="form-control" name="room" required placeholder="e.g., Living Room">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Device Type</label>
+                    <select class="form-control" name="type" required>
+                        <option value="">Select type...</option>
+                        <option value="light">Light</option>
+                        <option value="thermostat">Thermostat</option>
+                        <option value="plug">Smart Plug</option>
+                        <option value="lock">Door Lock</option>
+                        <option value="camera">Camera</option>
+                        <option value="fan">Fan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Energy Usage (Watts)</label>
+                    <input type="number" class="form-control" name="energyUsage" value="0" min="0">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Add Device</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Simulated data storage (In production, this would connect to your Node.js backend)
+        let devices = [
+            { id: 1, name: 'Main Light', room: 'Living Room', type: 'light', status: 'on', brightness: 75, energyUsage: 60, icon: '💡' },
+            { id: 2, name: 'Thermostat', room: 'Living Room', type: 'thermostat', status: 'on', temperature: 22, energyUsage: 150, icon: '🌡️' },
+            { id: 3, name: 'TV Plug', room: 'Living Room', type: 'plug', status: 'off', energyUsage: 0, icon: '🔌' },
+            { id: 4, name: 'Bedroom Light', room: 'Bedroom', type: 'light', status: 'off', brightness: 0, energyUsage: 0, icon: '💡' },
+            { id: 5, name: 'Ceiling Fan', room: 'Bedroom', type: 'fan', status: 'on', speed: 2, energyUsage: 75, icon: '🌀' },
+            { id: 6, name: 'Front Door Lock', room: 'Entrance', type: 'lock', status: 'on', locked: true, energyUsage: 5, icon: '🔒' },
+            { id: 7, name: 'Security Camera', room: 'Entrance', type: 'camera', status: 'on', recording: true, energyUsage: 10, icon: '📹' },
+            { id: 8, name: 'Kitchen Light', room: 'Kitchen', type: 'light', status: 'on', brightness: 100, energyUsage: 80, icon: '💡' }
+        ];
+
+        const energyData = [
+            { day: 'Mon', usage: 12.5 },
+            { day: 'Tue', usage: 15.2 },
+            { day: 'Wed', usage: 11.8 },
+            { day: 'Thu', usage: 14.3 },
+            { day: 'Fri', usage: 16.7 },
+            { day: 'Sat', usage: 13.9 },
+            { day: 'Sun', usage: 10.4 }
+        ];
+
+        function getDeviceIcon(type) {
+            const icons = {
+                light: '💡',
+                thermostat: '🌡️',
+                plug: '🔌',
+                lock: '🔒',
+                camera: '📹',
+                fan: '🌀'
+            };
+            return icons[type] || '📱';
+        }
+
+        function renderDevices() {
+            const roomsGrid = document.getElementById('roomsGrid');
+            const rooms = [...new Set(devices.map(d => d.room))];
+            
+            roomsGrid.innerHTML = rooms.map(room => {
+                const roomDevices = devices.filter(d => d.room === room);
+                const roomIcon = room === 'Living Room' ? '🛋️' : room === 'Bedroom' ? '🛏️' : room === 'Kitchen' ? '🍳' : '🏠';
+                
+                return `
+                    <div class="room-card">
+                        <div class="room-header">
+                            <h3 class="room-name">${room}</h3>
+                            <span class="room-icon">${roomIcon}</span>
+                        </div>
+                        <div class="devices">
+                            ${roomDevices.map(device => `
+                                <div class="device">
+                                    <div class="device-info">
+                                        <span class="device-icon">${device.icon || getDeviceIcon(device.type)}</span>
+                                        <div class="device-details">
+                                            <span class="device-name">${device.name}</span>
+                                            <span class="device-status">
+                                                <span class="status-indicator ${device.status === 'on' ? 'status-online' : 'status-offline'}"></span>
+                                                ${device.status === 'on' ? 'Active' : 'Inactive'}
+                                                ${device.energyUsage > 0 ? ` • ${device.energyUsage}W` : ''}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="device-control">
+                                        ${renderDeviceControl(device)}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateStats();
+        }
+
+        function renderDeviceControl(device) {
+            if (device.type === 'light') {
+                return `
+                    <div class="range-control">
+                        <input type="range" min="0" max="100" value="${device.brightness || 0}" 
+                               onchange="updateBrightness(${device.id}, this.value)"
+                               ${device.status === 'off' ? 'disabled' : ''}>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" ${device.status === 'on' ? 'checked' : ''} 
+                               onchange="toggleDevice(${device.id})">
+                        <span class="slider"></span>
+                    </label>
+                `;
+            } else if (device.type === 'thermostat') {
+                return `
+                    <span class="temp-display">${device.temperature}°C</span>
+                    <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" 
+                            onclick="adjustTemp(${device.id}, -1)">-</button>
+                    <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" 
+                            onclick="adjustTemp(${device.id}, 1)">+</button>
+                `;
+            } else {
+                return `
+                    <label class="toggle-switch">
+                        <input type="checkbox" ${device.status === 'on' ? 'checked' : ''} 
+                               onchange="toggleDevice(${device.id})">
+                        <span class="slider"></span>
+                    </label>
+                `;
+            }
+        }
+
+        function toggleDevice(id) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                device.status = device.status === 'on' ? 'off' : 'on';
+                
+                if (device.type === 'light') {
+                    device.energyUsage = device.status === 'on' ? (device.brightness / 100) * 80 : 0;
+                } else {
+                    device.energyUsage = device.status === 'on' ? device.energyUsage : 0;
+                }
+                
+                renderDevices();
+                simulateAPICall('PATCH', `/api/devices/${id}/control`, { status: device.status });
+            }
+        }
+
+        function updateBrightness(id, value) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                device.brightness = parseInt(value);
+                device.energyUsage = device.status === 'on' ? (device.brightness / 100) * 80 : 0;
+                renderDevices();
+                simulateAPICall('PATCH', `/api/devices/${id}/control`, { brightness: device.brightness });
+            }
+        }
+
+        function adjustTemp(id, change) {
+            const device = devices.find(d => d.id === id);
+            if (device) {
+                device.temperature = Math.max(16, Math.min(30, device.temperature + change));
+                renderDevices();
+                simulateAPICall('PATCH', `/api/devices/${id}/control`, { temperature: device.temperature });
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalDevices').textContent = devices.length;
+            document.getElementById('activeDevices').textContent = devices.filter(d => d.status === 'on').length;
+            const totalEnergy = devices.reduce((sum, d) => sum + (d.status === 'on' ? d.energyUsage : 0), 0);
+            document.getElementById('energyUsage').textContent = (totalEnergy / 1000).toFixed(2) + ' kW';
+        }
+
+        function renderEnergyChart() {
+            const chart = document.getElementById('energyChart');
+            const maxUsage = Math.max(...energyData.map(d => d.usage));
+            
+            chart.innerHTML = energyData.map(data => `
+                <div class="bar" style="height: ${(data.usage / maxUsage) * 100}%">
+                    <span class="bar-label">${data.day}</span>
+                </div>
+            `).join('');
+        }
+
+        function openAddDeviceModal() {
+            document.getElementById('addDeviceModal').classList.add('active');
+        }
+
+        function closeAddDeviceModal() {
+            document.getElementById('addDeviceModal').classList.remove('active');
+            document.getElementById('addDeviceForm').reset();
+        }
+
+        function addDevice(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const newDevice = {
+                id: devices.length + 1,
+                name: formData.get('name'),
+                room: formData.get('room'),
+                type: formData.get('type'),
+                status: 'off',
+                energyUsage: parseInt(formData.get('energyUsage')) || 0,
+                icon: getDeviceIcon(formData.get('type')),
+                brightness: formData.get('type') === 'light' ? 0 : undefined,
+                temperature: formData.get('type') === 'thermostat' ? 22 : undefined
+            };
+            
+            devices.push(newDevice);
+            renderDevices();
+            closeAddDeviceModal();
+            simulateAPICall('POST', '/api/devices', newDevice);
+        }
+
+        function refreshDevices() {
+            simulateAPICall('GET', '/api/devices');
+            renderDevices();
+            alert('Devices refreshed!');
+        }
+
+        function toggleAllDevices() {
+            const allOn = devices.every(d => d.status === 'on');
+            devices.forEach(d => {
+                d.status = allOn ? 'off' : 'on';
+                if (d.type === 'light') {
+                    d.energyUsage = d.status === 'on' ? (d.brightness / 100) * 80 : 0;
+                }
+            });
+            renderDevices();
+            simulateAPICall('PATCH', '/api/devices/toggle-all', { status: allOn ? 'off' : 'on' });
+        }
+
+        function simulateAPICall(method, endpoint, data) {
+            console.log(`[API ${method}] ${endpoint}`, data || '');
+            console.log('In production, this would make a real API call to your Node.js backend');
+        }
+
+        // Initialize dashboard
+        renderDevices();
+        renderEnergyChart();
+
+        // Simulate real-time updates (in production, this would be Socket.IO)
+        setInterval(() => {
+            const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+            if (randomDevice.type === 'thermostat' && randomDevice.status === 'on') {
+                randomDevice.temperature = Math.max(16, Math.min(30, randomDevice.temperature + (Math.random() > 0.5 ? 0.5 : -0.5)));
+                renderDevices();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
